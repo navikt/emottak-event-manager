@@ -240,7 +240,8 @@ fun buildTestEbmsMessageDetailsForConversationStatus(): List<EbmsMessageDetail> 
         cpaId = "another-cpa-id",
         messageId = "another-message-id-2",
         savedAt = LocalDateTime.parse("2025-04-30T12:56:47.000").atZone(zoneOslo()).toInstant(),
-        refToMessageId = "message-id-reference-D"
+        refToMessageId = "message-id-reference-D",
+        action = "another-action"
     )
     val c1md3 = buildTestEbmsMessageDetail().copy(
         conversationId = "conversation-id-1",

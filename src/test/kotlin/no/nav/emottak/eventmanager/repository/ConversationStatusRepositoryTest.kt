@@ -32,7 +32,7 @@ class ConversationStatusRepositoryTest : RepositoryTestBase({
         success2 shouldBe false
     }
 
-    "Should retreive conversation status" {
+    "Should retrieve conversation status" {
         val conversationId = Uuid.random().toString()
         val success = conversationStatusRepository.insert(conversationId)
         success shouldBe true
@@ -43,7 +43,7 @@ class ConversationStatusRepositoryTest : RepositoryTestBase({
         conversationStatus.latestStatus shouldBe INFORMATION
     }
 
-    "Should retreive null when conversation status not found" {
+    "Should retrieve null when conversation status not found" {
         val conversationId = Uuid.random().toString()
         val conversationStatus = conversationStatusRepository.get(conversationId)
         conversationStatus shouldBe null
@@ -339,6 +339,37 @@ class ConversationStatusRepositoryTest : RepositoryTestBase({
         val conversations = pagable.content
         conversations[0].conversationId shouldBe c1md3.conversationId
         conversations[0].latestStatus shouldBe ERROR
+    }
+
+    "Should find conversations and filter on action" {
+        val (messageDetails, _) = buildAndInsertTestEbmsMessageDetailsForConversation(ebmsMessageDetailRepository, eventRepository, conversationStatusRepository)
+        val (c1md1, _, _, _, c3md1) = messageDetails
+
+        val pagable = conversationStatusRepository.findByFilters(action = c1md1.action)
+
+        pagable.totalElements shouldBe 2
+        pagable.size shouldBe 2
+
+        val conversations = pagable.content
+        conversations[0].conversationId shouldBe c3md1.conversationId
+        conversations[1].conversationId shouldBe c1md1.conversationId
+        conversations[0].action shouldBe c3md1.action
+        conversations[1].action shouldBe c1md1.action
+    }
+
+    "Should find conversations and filter on both action and service" {
+        val (messageDetails, _) = buildAndInsertTestEbmsMessageDetailsForConversation(ebmsMessageDetailRepository, eventRepository, conversationStatusRepository)
+        val (c1md1, _, _, _, _) = messageDetails
+
+        val pagable = conversationStatusRepository.findByFilters(action = c1md1.action, service = c1md1.service)
+
+        pagable.totalElements shouldBe 1
+        pagable.size shouldBe 1
+
+        val conversations = pagable.content
+        conversations[0].conversationId shouldBe c1md1.conversationId
+        conversations[0].service shouldBe c1md1.service
+        conversations[0].action shouldBe c1md1.action
     }
 
     "Should find conversations and limit by pageable" {
