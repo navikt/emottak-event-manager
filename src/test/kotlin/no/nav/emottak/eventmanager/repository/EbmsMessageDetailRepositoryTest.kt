@@ -35,11 +35,11 @@ class EbmsMessageDetailRepositoryTest : RepositoryTestBase({
         retrievedDetails.totalElements shouldBe 1
     }
 
-    "Should enrich existing message details on upsert" {
-        val messageDetails = buildTestEbmsMessageDetail()
-        ebmsMessageDetailRepository.upsert(messageDetails)
+    "Should enrich existing message details on upsert (but keep the original savedAt)" {
+        val originalDetails = buildTestEbmsMessageDetail()
+        ebmsMessageDetailRepository.upsert(originalDetails)
 
-        val enrichedMessageDetail = messageDetails.copy(
+        val enrichedMessageDetail = originalDetails.copy(
             cpaId = "updated-cpa-id",
             service = "updated-service",
             refParam = "updated-ref-param",
@@ -50,7 +50,7 @@ class EbmsMessageDetailRepositoryTest : RepositoryTestBase({
         )
         ebmsMessageDetailRepository.upsert(enrichedMessageDetail) shouldBe false
 
-        val retrievedDetails = ebmsMessageDetailRepository.findByRequestId(messageDetails.requestId)
+        val retrievedDetails = ebmsMessageDetailRepository.findByRequestId(originalDetails.requestId)
 
         retrievedDetails?.cpaId shouldBe enrichedMessageDetail.cpaId
         retrievedDetails?.service shouldBe enrichedMessageDetail.service
@@ -58,8 +58,8 @@ class EbmsMessageDetailRepositoryTest : RepositoryTestBase({
         retrievedDetails?.senderName shouldBe enrichedMessageDetail.senderName
         retrievedDetails?.refToMessageId shouldBe enrichedMessageDetail.refToMessageId
         retrievedDetails?.sentAt shouldBe enrichedMessageDetail.sentAt?.truncatedTo(ChronoUnit.MICROS)
-        retrievedDetails?.savedAt shouldBe enrichedMessageDetail.savedAt.truncatedTo(ChronoUnit.MICROS)
-        retrievedDetails?.readableId shouldBe enrichedMessageDetail.generateReadableId()
+        retrievedDetails?.savedAt shouldBe originalDetails.savedAt.truncatedTo(ChronoUnit.MICROS)
+        retrievedDetails?.readableId shouldBe enrichedMessageDetail.copy(savedAt = originalDetails.savedAt).generateReadableId()
     }
 
     "Should keep already stored values when upserted values are null" {
