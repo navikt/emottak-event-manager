@@ -304,7 +304,8 @@ private fun EbmsMessageDetail.withFallbacksFrom(existing: EbmsMessageDetail) = t
     toRole = this.toRole ?: existing.toRole,
     refParam = this.refParam ?: existing.refParam,
     senderName = this.senderName ?: existing.senderName,
-    sentAt = this.sentAt ?: existing.sentAt
+    sentAt = this.sentAt ?: existing.sentAt,
+    savedAt = existing.savedAt
 )
 
 private fun Query.applyReadableIdCpaIdMessageIdFilters(readableIdPattern: String = "", cpaIdPattern: String = "", messageIdPattern: String = "") {
